@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập học kì I - Đề toán số 2</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Times New Roman", Times, serif; }
+    body { margin: 0; padding: 12px; background: #eceff1; color: #111; }
+    .paper {
+      max-width: 780px; margin: 0 auto; background: #fff;
+      padding: 20px; border: 1px solid #cfd8dc; box-shadow: 0 3px 10px rgba(0,0,0,.08);
+    }
+    .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .meta input {
+      border: none; border-bottom: 1px dotted #000; outline: none;
+      font-size: 16px; width: 170px; background: transparent;
+    }
+    .title-box { text-align: center; font-weight: bold; line-height: 1.4; }
+    table.score { width: 100%; border-collapse: collapse; margin: 14px 0 18px; }
+    table.score th, table.score td { border: 1.5px solid #000; padding: 8px; text-align: center; }
+    table.score td { height: 70px; }
+    h2 { font-size: 17px; margin: 16px 0 8px; text-transform: uppercase; }
+    .q { padding: 10px; border: 1px solid #e0e0e0; border-radius: 6px; margin-bottom: 10px; }
+    .q.ok { background: #e8f5e9; border-color: #66bb6a; }
+    .q.bad { background: #ffebee; border-color: #ef5350; }
+    .q-head { font-weight: bold; margin-bottom: 6px; }
+    .opts { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .inp { width: 58px; height: 30px; text-align: center; font-size: 16px; border: 1.5px solid #333; border-radius: 4px; }
+    .note { display: none; margin-top: 6px; color: #c62828; font-weight: bold; font-size: 14px; }
+    .actions { text-align: center; margin-top: 18px; }
+    button {
+      border: 0; border-radius: 6px; padding: 11px 22px; font-size: 16px;
+      font-weight: bold; color: #fff; cursor: pointer; margin: 4px;
+    }
+    #btnSubmit { background: #2e7d32; }
+    #btnRetry { background: #1565c0; display: none; }
+    #errBox {
+      display: none; background: #fff3e0; border: 1px solid #fb8c00;
+      color: #e65100; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="paper">
+    <div class="top">
+      <div class="meta">
+        <div>Họ và tên: <input id="studentName" type="text" placeholder="Nhập họ tên..." /></div>
+        <div>Lớp: <input id="studentClass" type="text" style="width:90px" placeholder="1B2" /></div>
+      </div>
+      <div class="title-box">
+        <div>Ôn tập học kì I - Đề toán số 2</div>
+        <div>Năm 2026 - 2027</div>
+        <div>Thời gian: 40 phút</div>
+      </div>
+    </div>
+
+    <table class="score">
+      <tr>
+        <th style="width:28%">Điểm</th>
+        <th style="width:72%">Nhận xét của giáo viên</th>
+      </tr>
+      <tr>
+        <td id="scoreCell" style="font-size:26px;font-weight:bold;color:#c62828;"></td>
+        <td id="commentCell" style="font-style:italic;color:#1565c0;"></td>
+      </tr>
+    </table>
+
+    <div id="errBox"></div>
+
+    <h2>Phần I: Trắc nghiệm (4 điểm)</h2>
+    <div id="part1"></div>
+
+    <h2>Phần II: Tự luận (6 điểm)</h2>
+    <div id="part2"></div>
+
+    <div class="actions">
+      <button id="btnSubmit" type="button">Nộp bài &amp; Chấm điểm</button>
+      <button id="btnRetry" type="button">Làm lại (Đảo ngẫu nhiên câu)</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const errBox = document.getElementById("errBox");
+      function showErr(e) {
+        errBox.style.display = "block";
+        errBox.textContent = "Lỗi JS: " + (e && e.message ? e.message : String(e));
+      }
+      window.addEventListener("error", (ev) => showErr(ev.error || ev.message));
+
+      const part1 = [
+        { id: "q1", text: "Hình bên có 7 chú rùa con. Chọn đáp án đúng:", opts: ["A. 9", "B. 7", "C. 8"], ans: "B. 7", note: "Đáp án: B. 7" },
+        { id: "q2", text: "Phép tính nào có kết quả lớn hơn 6?", opts: ["A. 3 + 3", "B. 8 - 2", "C. 6 + 4"], ans: "C. 6 + 4", note: "Đáp án: C. 6 + 4 (= 10)" },
+        { id: "q3", text: "Dấu thích hợp điền vào ô trống: 9 [ ] 3 + 2", opts: ["A. >", "B. <", "C. ="], ans: "A. >", note: "Đáp án: A. >" },
+        { id: "q4", text: "Những số nào bé hơn 6?", opts: ["A. 4, 6, 9", "B. 3, 5, 2", "C. 6, 8, 3"], ans: "B. 3, 5, 2", note: "Đáp án: B. 3, 5, 2" },
+        { id: "q5", text: "Kết quả của 8 + 1 - 4 là:", opts: ["A. 9", "B. 10", "C. 5"], ans: "C. 5", note: "Đáp án: C. 5" },
+        { id: "q6", text: "Đồ vật có dạng khối hộp chữ nhật là:", opts: ["A. Hộp quà", "B. Quả dưa hấu", "C. Cục tẩy"], ans: "C. Cục tẩy", note: "Đáp án: C. Cục tẩy" },
+        { id: "q7", text: "Mẹ cho Nam 5 cái bánh, Nam ăn 2 cái. Còn lại:", opts: ["A. 2 cái", "B. 3 cái", "C. 4 cái"], ans: "B. 3 cái", note: "Đáp án: B. 3 cái" },
+        { id: "q8", text: "Số liền trước 8 là:", opts: ["A. 9", "B. 7", "C. 6"], ans: "B. 7", note: "Đáp án: B. 7" }
+      ];
+
+      const part2 = [
+        { id: "b1", text: "4 + 5 = ?", ans: "9", note: "Đáp án: 9" },
+        { id: "b2", text: "8 - 4 = ?", ans: "4", note: "Đáp án: 4" },
+        { id: "b3", text: "2 + 8 - 7 = ?", ans: "3", note: "Đáp án: 3" },
+        { id: "b4", text: "9 + 1 - 6 = ?", ans: "4", note: "Đáp án: 4" },
+        { id: "b5", text: "Số lớn nhất trong 4, 5, 10, 7 là:", ans: "10", note: "Đáp án: 10" },
+        { id: "b6", text: "Hình tam giác có 3 cạnh, chia đôi ra được mấy hình tam giác nhỏ?", ans: "2", note: "Đáp án: 2" }
+      ];
+
+      let cur1 = [];
+      let cur2 = [];
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function render(doShuffle) {
+        cur1 = doShuffle ? shuffle(part1) : part1.slice();
+        cur2 = doShuffle ? shuffle(part2) : part2.slice();
+
+        const p1 = document.getElementById("part1");
+        const p2 = document.getElementById("part2");
+        p1.innerHTML = "";
+        p2.innerHTML = "";
+
+        cur1.forEach((q, idx) => {
+          const div = document.createElement("div");
+          div.className = "q";
+          div.id = "box-" + q.id;
+          const optsHtml = q.opts.map(o =>
+            `<label><input type="radio" name="${q.id}" value="${o}"> ${o}</label>`
+          ).join("");
+          div.innerHTML = `<div class="q-head">Câu ${idx + 1}: ${q.text}</div><div class="opts">${optsHtml}</div><div class="note" id="note-${q.id}">${q.note}</div>`;
+          p1.appendChild(div);
+        });
+
+        cur2.forEach((b, idx) => {
+          const div = document.createElement("div");
+          div.className = "q";
+          div.id = "box-" + b.id;
+          div.innerHTML = `<div class="q-head">Bài ${idx + 1}: ${b.text}</div><input class="inp" id="inp-${b.id}" type="text" autocomplete="off" /><div class="note" id="note-${b.id}">${b.note}</div>`;
+          p2.appendChild(div);
+        });
+      }
+
+      function grade() {
+        let score = 0;
+        cur1.forEach(q => {
+          const picked = document.querySelector(`input[name="${q.id}"]:checked`);
+          const ok = picked && picked.value === q.ans;
+          const box = document.getElementById("box-" + q.id);
+          const note = document.getElementById("note-" + q.id);
+          box.classList.toggle("ok", !!ok);
+          box.classList.toggle("bad", !ok);
+          note.style.display = ok ? "none" : "block";
+          if (ok) score += 0.5;
+        });
+
+        cur2.forEach(b => {
+          const val = (document.getElementById("inp-" + b.id).value || "").trim();
+          const ok = val === b.ans;
+          const box = document.getElementById("box-" + b.id);
+          const note = document.getElementById("note-" + b.id);
+          box.classList.toggle("ok", !!ok);
+          box.classList.toggle("bad", !ok);
+          note.style.display = ok ? "none" : "block";
+          if (ok) score += 1;
+        });
+
+        document.getElementById("scoreCell").textContent = score + " / 10";
+        document.getElementById("commentCell").textContent =
+          score >= 8 ? "Làm bài tốt!" : score >= 5 ? "Đạt yêu cầu, cần ôn thêm." : "Cần cố gắng thêm.";
+
+        document.getElementById("btnSubmit").style.display = "none";
+        document.getElementById("btnRetry").style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.getElementById("btnSubmit").addEventListener("click", grade);
+      document.getElementById("btnRetry").addEventListener("click", () => {
+        document.getElementById("scoreCell").textContent = "";
+        document.getElementById("commentCell").textContent = "";
+        document.getElementById("btnSubmit").style.display = "inline-block";
+        document.getElementById("btnRetry").style.display = "none";
+        render(true);
+      });
+
+      render(false);
+    })();
+  </script>
+</body>
+</html>
